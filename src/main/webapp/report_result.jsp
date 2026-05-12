@@ -1,115 +1,127 @@
-<%@ page import="java.util.*, com.model.FeePayment" %>
+ <%@ page import="java.util.*, com.model.FeePayment" %>
+
+<%
+Double total = (request.getAttribute("total") != null)
+    ? (Double) request.getAttribute("total")
+    : null;
+
+List<FeePayment> list =
+(List<FeePayment>) request.getAttribute("list");
+%>
 
 <!DOCTYPE html>
 <html>
 <head>
+
 <title>Report Result</title>
 
 <style>
-body {
-    font-family: Arial;
-    background:#1a1a2e;
+
+body{
+    font-family:Arial;
+    text-align:center;
+    background:white;
+}
+
+h2{
+    color:green;
+    margin-top:20px;
+}
+
+table{
+    margin:auto;
+    width:70%;
+    border-collapse:collapse;
+    box-shadow:0px 0px 10px #ccc;
+}
+
+th{
+    background:green;
     color:white;
-    margin:0;
-}
-
-h2 { text-align:center; margin-top:30px; }
-
-table {
-    border-collapse: collapse;
-    width:80%;
-    margin:30px auto;
-    background:#16213e;
-}
-
-th {
-    background:#6c5ce7;
-    padding:12px;
-}
-
-td {
     padding:10px;
-    text-align:center;
 }
 
-.unpaid { color:red; font-weight:bold; }
-.paid { color:#00ff99; }
-.overdue { color:orange; }
-
-.total-box {
-    text-align:center;
-    font-size:24px;
-    margin-top:50px;
-    color:#00ffcc;
+td{
+    padding:10px;
 }
 
-.back-btn {
+.unpaid{
+    color:red;
+    font-weight:bold;
+}
+
+.overdue{
+    color:#ff6666;
+    font-weight:bold;
+}
+
+.back-btn{
     display:block;
-    width:150px;
+    width:120px;
     margin:30px auto;
     padding:10px;
-    background:#6c5ce7;
+    background:green;
     color:white;
     text-align:center;
-    border-radius:6px;
     text-decoration:none;
+    border-radius:6px;
 }
+
 </style>
 
 </head>
+
 <body>
 
-<%
-List<FeePayment> list = (List<FeePayment>) request.getAttribute("list");
-Double total = (Double) request.getAttribute("total");
-%>
-
-<!-- ✅ TOTAL FIRST -->
 <% if(total != null){ %>
 
 <h2>Total Collection</h2>
+<h1><%= total %></h1>
 
-<div class="total-box">
- <%= total %>
-</div>
+<% } %>
 
-<% } else if(list != null){ %>
+<% if(list != null){ %>
 
-<h2>Report</h2>
-
-<table>
-<tr>
-<th>ID</th>
-<th>Name</th>
-<th>Amount</th>
-<th>Status</th>
-</tr>
-
+<h2>
 <%
-for(FeePayment f : list){
+String type = request.getParameter("type");
+
+if(type != null && type.equals("unpaid")) {
 %>
-
-<tr>
-<td><%= f.getPaymentID() %></td>
-<td><%= f.getStudentName() %></td>
-<td><%= f.getAmount() %></td>
-
-<td
-<%
-if("Unpaid".equalsIgnoreCase(f.getStatus())) {
-%> class="unpaid"
-<%
-} else if("Paid".equalsIgnoreCase(f.getStatus())) {
-%> class="paid"
+    Unpaid Students
 <%
 } else {
-%> class="overdue"
+%>
+    Overdue Students
 <%
 }
 %>
->
-<%= f.getStatus() %>
-</td>
+</h2>
+
+<table border="1">
+
+<tr>
+    <th>PaymentID</th>
+    <th>StudentID</th>
+    <th>Name</th>
+    <th>Amount</th>
+    <th>Status</th>
+</tr>
+
+<% for(FeePayment f : list){ %>
+
+<tr>
+
+    <!-- ✅ REAL DATABASE ID -->
+    <td><%= f.getPaymentID() %></td>
+     <td><%= f.getStudentID() %></td>
+    <td><%= f.getStudentName() %></td>
+
+    <td><%= f.getAmount() %></td>
+
+    <td class="<%= "Unpaid".equalsIgnoreCase(f.getStatus()) ? "unpaid" : "overdue" %>">
+        <%= f.getStatus() %>
+    </td>
 
 </tr>
 

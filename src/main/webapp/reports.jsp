@@ -1,55 +1,72 @@
  <%@ page language="java" contentType="text/html; charset=UTF-8" %>
+
 <!DOCTYPE html>
 <html>
 <head>
 <title>Reports</title>
 
 <style>
-body {
-    font-family: Arial;
-    background:#1a1a2e;
-    color:white;
+
+body{
+    font-family:Arial;
+    background:white;
+    color:black;
     margin:0;
 }
 
-.container {
+.container{
     width:350px;
     margin:120px auto;
-    background:#16213e;
+    background:white;
     padding:25px;
     border-radius:12px;
     text-align:center;
+    box-shadow:0px 0px 10px #ccc;
 }
 
-h2 { margin-bottom:20px; }
+h2{
+    color:green;
+}
 
-a {
+a{
     display:block;
     margin:10px 0;
     padding:10px;
-    background:#6c5ce7;
+    background:green;
     color:white;
     text-decoration:none;
     border-radius:6px;
 }
 
-a:hover { background:#5a4bd6; }
+a:hover{
+    background:darkgreen;
+}
+
 </style>
 
 </head>
+
 <body>
 
 <div class="container">
 
 <h2>Reports</h2>
 
-<a href="ReportServlet?type=overdue">Overdue Students</a>
+<a href="ReportServlet?type=overdue">
+Overdue Students
+</a>
 
-<a href="ReportServlet?type=total">Total Collection</a> <!-- ✅ FIXED -->
+<a href="ReportServlet?type=total">
+Total Collection
+</a>
 
-<a href="ReportServlet?type=unpaid">Unpaid Students</a>
+<a href="ReportServlet?type=unpaid">
+Unpaid Students
+</a>
 
-<a href="index.jsp">← Back</a>
+<a href="index.jsp">
+Back
+</a>
 
 </div>
 

@@ -13,61 +13,29 @@ public class ReportServlet extends HttpServlet {
             throws ServletException, IOException {
 
         try {
+
             String type = req.getParameter("type");
-
             FeePaymentDAO dao = new FeePaymentDAO();
-            List<FeePayment> all = dao.getAllPayments();
 
-            // OVERDUE
-            if ("overdue".equalsIgnoreCase(type)) {
+            if(type != null && type.equals("total")){
 
-                List<FeePayment> overdueList = new ArrayList<>();
-
-                for (FeePayment f : all) {
-                    if ("Overdue".equalsIgnoreCase(f.getStatus())) {
-                        overdueList.add(f);
-                    }
-                }
-
-                req.setAttribute("list", overdueList);
-                req.setAttribute("total", null);
-
-                req.getRequestDispatcher("report_result.jsp").forward(req, res);
-            }
-
-            // UNPAID
-            else if ("unpaid".equalsIgnoreCase(type)) {
-
-                List<FeePayment> unpaidList = new ArrayList<>();
-
-                for (FeePayment f : all) {
-                    if ("Unpaid".equalsIgnoreCase(f.getStatus())) {
-                        unpaidList.add(f);
-                    }
-                }
-
-                req.setAttribute("list", unpaidList);
-                req.setAttribute("total", null);
-
-                req.getRequestDispatcher("report_result.jsp").forward(req, res);
-            }
-
-            // TOTAL
-            else if ("total".equalsIgnoreCase(type)) {
-
-                double total = 0;
-
-                for (FeePayment f : all) {
-                    if ("Paid".equalsIgnoreCase(f.getStatus())) {
-                        total += f.getAmount();
-                    }
-                }
-
-                req.setAttribute("list", null);
+                double total = dao.getTotalCollection();
                 req.setAttribute("total", total);
 
-                req.getRequestDispatcher("report_result.jsp").forward(req, res);
+            } else if(type != null && type.equals("overdue")){
+
+                List<FeePayment> list = dao.getOverdueStudents();
+                req.setAttribute("list", list);
+
+            } else if(type != null && type.equals("unpaid")){
+
+                List<FeePayment> list =
+                    dao.getUnpaidStudentsByDate("2000-01-01","2099-12-31");
+
+                req.setAttribute("list", list);
             }
+
+            req.getRequestDispatcher("report_result.jsp").forward(req, res);
 
         } catch (Exception e) {
             e.printStackTrace();

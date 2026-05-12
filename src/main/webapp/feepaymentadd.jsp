@@ -1,4 +1,29 @@
- <%@ page language="java" contentType="text/html; charset=UTF-8" %>
+ <%@ page import="com.dao.FeePaymentDAO" %>
+
+<%
+String studentName = "";
+String sid = request.getParameter("studentID");
+
+/* ✅ GET NEXT PAYMENT ID */
+FeePaymentDAO dao = new FeePaymentDAO();
+int nextId = dao.getNextPaymentId();
+
+/* ✅ SUCCESS MESSAGE */
+String msg = (String) session.getAttribute("msg");
+
+if(msg != null){
+    session.removeAttribute("msg");
+}
+
+/* ✅ AUTO FETCH STUDENT NAME */
+if(sid != null && !sid.equals("")){
+    try{
+        studentName = dao.getStudentNameById(Integer.parseInt(sid));
+    }catch(Exception e){
+        studentName = "";
+    }
+}
+%>
 
 <!DOCTYPE html>
 <html>
@@ -6,113 +31,163 @@
 <title>Add Fee Payment</title>
 
 <style>
-body {
+
+body{
     font-family: Arial;
-    background: #1a1a2e;
-    margin: 0;
-    color: white;
+    background:white;
+    margin:0;
+    color:black;
 }
 
-.container {
-    width: 350px;
-    margin: 100px auto;
-    background: #16213e;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0px 0px 15px rgba(0,0,0,0.6);
+.container{
+    width:350px;
+    margin:100px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0px 0px 10px #ccc;
 }
 
-h2 {
-    text-align: center;
-    color: white;
+h2{
+    text-align:center;
+    color:green;
 }
 
-.error {
-    color: #ff4d4d;
-    text-align: center;
-    margin-bottom: 10px;
-    font-weight: bold;
+input,select{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:6px;
+    box-sizing:border-box;
 }
 
-label {
-    display: block;
-    margin-top: 10px;
+button{
+    width:100%;
+    padding:10px;
+    background:green;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
 }
 
-input, select {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    margin-bottom: 15px;
-    border-radius: 6px;
-    border: none;
+button:hover{
+    background:darkgreen;
 }
 
-button {
-    width: 100%;
-    padding: 10px;
-    background-color: #6c5ce7;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
+.back-btn{
+    display:block;
+    text-align:center;
+    margin-top:15px;
+    padding:10px;
+    background:green;
+    color:white;
+    text-decoration:none;
+    border-radius:6px;
 }
 
-button:hover {
-    background-color: #5a4bd6;
+.success{
+    color:red;
+    text-align:center;
+    font-weight:bold;
+    margin-top:15px;
 }
 
-.back {
-    display: block;
-    text-align: center;
-    margin-top: 15px;
-    text-decoration: none;
-    color: #00c3ff;
+.error{
+    color:red;
+    text-align:center;
+    font-weight:bold;
+    margin-bottom:10px;
 }
+
 </style>
 
 </head>
+
 <body>
 
 <div class="container">
 
 <h2>Add Fee Payment</h2>
 
+
+<%
+if(msg != null){
+%>
+
+<div class="success">
+    <%= msg %>
+</div>
+
+<%
+}
+%>
 <%
 String error = (String) request.getAttribute("error");
+
 if(error != null){
 %>
-<div class="error"><%= error %></div>
+
+<div class="error">
+    <%= error %>
+</div>
+
 <%
 }
 %>
 
 <form action="AddFeePaymentServlet" method="post">
 
-<label>Student ID</label>
-<input type="number" name="studentID" min="1" required>
+<!-- ✅ PAYMENT ID -->
+<!--  <label>Payment ID:</label>-->
 
-<label>Student Name</label>
-<input type="text" name="studentName" pattern="[A-Za-z ]{3,}" required>
+<input type="text"
+       name="paymentId"
+       value="<%= nextId %>"
+       readonly>
 
-<label>Payment Date</label>
-<input type="date" name="paymentDate" required>
+<!-- STUDENT ID -->
+<input type="number"
+       name="studentID"
+       placeholder="Enter Student ID"
+       required>
 
-<label>Amount</label>
-<input type="number" name="amount" min="1" step="0.01" required>
+<!-- STUDENT NAME -->
+<input type="text"
+       name="studentName"
+       value="<%= studentName %>"
+       placeholder="Student Name"
+       required>
 
-<label>Status</label>
+<!-- PAYMENT DATE -->
+<input type="date"
+       name="paymentDate"
+       required>
+
+<!-- AMOUNT -->
+<input type="number"
+       name="amount"
+       placeholder="Amount"
+       required>
+
+<!-- STATUS -->
 <select name="status">
-<option>Paid</option>
-<option>Overdue</option>
-<option>Unpaid</option>
+    <option>Paid</option>
+    <option>Overdue</option>
+    <option>Unpaid</option>
 </select>
 
-<button type="submit">Add Payment</button>
+<button type="submit">
+    Add Payment
+</button>
 
 </form>
 
-<a class="back" href="index.jsp">← Back</a>
+<!-- BACK BUTTON -->
+<a class="back-btn" href="index.jsp">
+    Back
+</a>
 
 </div>
 

@@ -1,120 +1,170 @@
- <%@ page import="java.util.*, com.model.FeePayment" %>
+ <%@ page import="java.util.*,com.model.FeePayment" %>
+
+<%
+List<FeePayment> list =
+(List<FeePayment>) request.getAttribute("data");
+%>
 
 <!DOCTYPE html>
 <html>
 <head>
+
 <title>View Payments</title>
 
 <style>
-body {
+
+body{
     font-family: Arial;
-    background-color: #eef2f7;
+    background: white;
     margin: 0;
-}
-
-/* Title */
-.header {
     text-align: center;
-    padding: 20px;
-    color: #2c3e50;
 }
-    
 
-/* Table Styling */
-table {
+h2{
+    color: green;
+    margin-top: 20px;
+}
+
+/* ✅ TABLE ALIGNMENT FIX */
+table{
+    width: 85%;
+    margin: 20px auto;
     border-collapse: collapse;
-    width: 80%;
-    margin: auto;
-    background-color: white;
+    table-layout: fixed;   /* IMPORTANT */
     box-shadow: 0px 0px 10px #ccc;
 }
 
-th {
-    background-color: #4CAF50;
-    color: white;
-    padding: 12px;
-}
-
-td {
-    text-align: center;
+/* CELLS */
+th, td{
+    border: 1px solid #ddd;
     padding: 10px;
+    text-align: center;
+    vertical-align: middle;
+
+    white-space: nowrap;     /* prevents shifting */
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-tr:nth-child(even) {
-    background-color: #f2f2f2;
+/* HEADER */
+th{
+    background: green;
+    color: white;
 }
 
-/* Status colors */
-.unpaid {
+/* COLUMN WIDTH FIX (VERY IMPORTANT) */
+th:nth-child(1), td:nth-child(1){ width: 10%; }
+th:nth-child(2), td:nth-child(2){ width: 12%; }
+th:nth-child(3), td:nth-child(3){ width: 20%; }
+th:nth-child(4), td:nth-child(4){ width: 15%; }
+th:nth-child(5), td:nth-child(5){ width: 15%; }
+th:nth-child(6), td:nth-child(6){ width: 28%; }
+
+/* STATUS COLORS */
+.paid{
+    color: green;
+    font-weight: bold;
+}
+
+.unpaid{
     color: red;
     font-weight: bold;
 }
 
-.paid {
-    color: green;
+.overdue{
+    color: darkred;
+    font-weight: bold;
 }
 
-.overdue {
-    color: orange;
+/* BUTTONS */
+a{
+    padding: 6px 10px;
+    margin: 2px;
+    text-decoration: none;
+    border-radius: 5px;
+    color: white;
+    display: inline-block;
 }
 
-/* Back Button */
-.back-btn {
-    display: block;
-    width: 150px;
-    margin: 30px auto;
-    text-align: center;
+.edit{
+    background: blue;
+}
+
+.delete{
+    background: red;
+}
+
+/* ROW HOVER */
+tr:hover{
+    background-color: #f5f5f5;
+}
+
+/* BACK BUTTON */
+.back-btn{
+    display: inline-block;
+    margin-top: 20px;
     padding: 10px;
-    background-color: #2196F3;
+    background: green;
     color: white;
     text-decoration: none;
     border-radius: 5px;
 }
 
-.back-btn:hover {
-    background-color: #0b7dda;
-}
 </style>
 
 </head>
+
 <body>
 
-<div class="header">
-    <h2>College Fee Payment System</h2>
-</div>
-
-<h3 style="text-align:center;">All Fee Payments</h3>
+<h2>View Payments</h2>
 
 <table>
 
 <tr>
-<th>ID</th>
+<th>Payment ID</th>
 <th>Student ID</th>
 <th>Name</th>
-<th>Date</th>
 <th>Amount</th>
 <th>Status</th>
+<th>Action</th>
 </tr>
 
 <%
-List<FeePayment> list = (List<FeePayment>) request.getAttribute("data");
-
 if(list != null){
+
     for(FeePayment f : list){
 %>
 
 <tr>
+
 <td><%= f.getPaymentID() %></td>
 <td><%= f.getStudentID() %></td>
 <td><%= f.getStudentName() %></td>
-<td><%= f.getPaymentDate() %></td>
 <td><%= f.getAmount() %></td>
 
-<td class="
-<%= "Unpaid".equalsIgnoreCase(f.getStatus()) ? "unpaid" :
-    "Paid".equalsIgnoreCase(f.getStatus()) ? "paid" : "overdue" %>
-">
-<%= f.getStatus() %>
+<td>
+    <span class="
+    <%= "Unpaid".equalsIgnoreCase(f.getStatus()) ? "unpaid"
+     : "Overdue".equalsIgnoreCase(f.getStatus()) ? "overdue"
+     : "paid" %>
+    ">
+        <%= f.getStatus() %>
+    </span>
+</td>
+
+<td>
+
+<a class="edit"
+href="feepaymentupdate.jsp?paymentID=<%= f.getPaymentID() %>">
+Edit
+</a>
+
+<a class="delete"
+href="DeleteFeePaymentServlet?paymentID=<%= f.getPaymentID() %>"
+onclick="return confirm('Are you sure?')">
+Delete
+</a>
+
 </td>
 
 </tr>
